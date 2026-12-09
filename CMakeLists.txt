@@ -40,13 +40,27 @@ juce_add_gui_app(ACR
 # ==============================================================================
 # 2. ONNX Integration
 # ==============================================================================
-target_include_directories(ACR PRIVATE
-  "C:/Test/ML/onnxruntime-win-x64-1.26.0/include"
-)
+if(WIN32)
+    set(ONNXRUNTIME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Onnx")
 
-target_link_directories(ACR PRIVATE
-  "C:/Test/ML/onnxruntime-win-x64-1.26.0/lib"
-)
+    add_library(onnxruntime::onnxruntime SHARED IMPORTED)
+    set_target_properties(onnxruntime::onnxruntime PROPERTIES
+        IMPORTED_LOCATION "${ONNXRUNTIME_DIR}/lib/onnxruntime.dll"
+        IMPORTED_IMPLIB "${ONNXRUNTIME_DIR}/lib/onnxruntime.lib"
+        INTERFACE_INCLUDE_DIRECTORIES "${ONNXRUNTIME_DIR}/include"
+    )
+
+    target_link_libraries(ACR PRIVATE onnxruntime::onnxruntime)
+
+    add_custom_command(TARGET ACR POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${ONNXRUNTIME_DIR}/lib/onnxruntime.dll"
+            "${ONNXRUNTIME_DIR}/lib/onnxruntime_providers_shared.dll"
+            "${ONNXRUNTIME_DIR}/deep_chroma.onnx"
+            "${ONNXRUNTIME_DIR}/deep_chroma.onnx.data"
+            "$<TARGET_FILE_DIR:ACR>"
+    )
+endif()
 
 # ==============================================================================
 # 3. Quellcode-Dateien hinzufügen
@@ -126,7 +140,6 @@ target_link_libraries(ACR PRIVATE
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
-    onnxruntime.lib
 )
 
 # Hiermit wird der JUCEHeader.h generiert (optional, aber Projucer nutzt ihn oft)

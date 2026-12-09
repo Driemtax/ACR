@@ -38,8 +38,27 @@ void DeepChromaExtractor::loadModel() {
         GraphOptimizationLevel::ORT_ENABLE_ALL);
 
     // load model into ram
-    ortSession =
-        std::make_unique<Ort::Session>(ortEnv, modelPath, sessionOptions);
+    const auto modelFile =
+        juce::File::getSpecialLocation(juce::File::currentExecutableFile)
+            .getParentDirectory()
+            .getChildFile(modelFileName);
+
+    if (!modelFile.existsAsFile()) {
+      std::cout << "ERROR: ONNX model not found at "
+                << modelFile.getFullPathName() << std::endl;
+      return;
+    }
+
+    const auto modelPath = modelFile.getFullPathName();
+
+// load model into ram
+#if JUCE_WINDOWS
+    ortSession = std::make_unique<Ort::Session>(
+        ortEnv, modelPath.toWideCharPointer(), sessionOptions);
+#else
+    ortSession = std::make_unique<Ort::Session>(ortEnv, modelPath.toRawUTF8(),
+                                                sessionOptions);
+#endif
 
     DBG("SUCCESS: ONNX model loaded successfully into ram.");
 
