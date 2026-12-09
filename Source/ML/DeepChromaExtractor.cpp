@@ -9,9 +9,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <execution>
 #include <memory>
-#include <numeric>
 #include <vector>
 
 DeepChromaExtractor::DeepChromaExtractor(int binSize, int medianSize)
