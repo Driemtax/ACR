@@ -146,7 +146,7 @@ ChordAnalyzer::runAnalysis(const juce::File &audioFile) {
   std::vector<int> classifiedFrames;
   classifiedFrames.resize(chromagram.getNumChannels());
   classifier.classifyFullChroma(chromagram, classifiedFrames);
-  std::vector<Classificator::ChordSegment> chordSegments =
+  std::vector<ChordSegment> chordSegments =
       classifier.getGroupedSegments(classifiedFrames);
 
   // Since the DeepLearning model uses linear scaled magnitudes we need to

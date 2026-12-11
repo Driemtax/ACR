@@ -52,9 +52,8 @@ InstrumentComponent::InstrumentComponent(AudioEngine &engine)
 
 InstrumentComponent::~InstrumentComponent() { stopTimer(); }
 
-void InstrumentComponent::setTimeline(
-    const std::vector<Classificator::ChordSegment> &segments, double sampleRate,
-    int hopSize) {
+void InstrumentComponent::setTimeline(const std::vector<ChordSegment> &segments,
+                                      double sampleRate, int hopSize) {
 
   timeline = segments;
   analysisSampleRate = sampleRate;

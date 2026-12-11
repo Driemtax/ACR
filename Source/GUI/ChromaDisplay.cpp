@@ -14,7 +14,7 @@
 class FullChromaImageComponent : public juce::Component, public juce::Timer {
 public:
   FullChromaImageComponent(juce::Image img,
-                           const std::vector<Classificator::ChordSegment> &segs,
+                           const std::vector<ChordSegment> &segs,
                            double sampleRate, int hopSize, int ppf,
                            AudioEngine &engine, juce::Viewport *vp)
       : image(img), segments(segs), sampleRate(sampleRate), hopSize(hopSize),
@@ -238,7 +238,7 @@ private:
   juce::TextButton playButton{"Play"};
 
   juce::Image image;
-  const std::vector<Classificator::ChordSegment> &segments;
+  const std::vector<ChordSegment> &segments;
   int leftMargin = 40;
   int bottomMargin = 30;
   int topMargin = 30;
@@ -252,9 +252,8 @@ private:
 class ChromaWindow : public juce::DocumentWindow {
 public:
   ChromaWindow(const juce::String &name, juce::Image img,
-               std::vector<Classificator::ChordSegment> &segments,
-               int screenHeight, double sampleRate, int hopSize, int ppf,
-               AudioEngine &engine)
+               std::vector<ChordSegment> &segments, int screenHeight,
+               double sampleRate, int hopSize, int ppf, AudioEngine &engine)
       : juce::DocumentWindow(name, juce::Colours::darkgrey,
                              DocumentWindow::allButtons) {
     auto *content = new FullChromaImageComponent(
@@ -284,10 +283,9 @@ ChromaDisplay::ChromaDisplay(AudioEngine &engine) : audioEngine(engine) {
   setMouseCursor(juce::MouseCursor::PointingHandCursor);
 }
 
-void ChromaDisplay::setChromaData(
-    const juce::AudioBuffer<float> &chroma,
-    const std::vector<Classificator::ChordSegment> &segments,
-    double sampleRateInput, int hopSizeInput) {
+void ChromaDisplay::setChromaData(const juce::AudioBuffer<float> &chroma,
+                                  const std::vector<ChordSegment> &segments,
+                                  double sampleRateInput, int hopSizeInput) {
   if (chroma.hasBeenCleared())
     return;
 

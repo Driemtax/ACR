@@ -20,8 +20,8 @@ public:
   GuitarView &getGuitarView() { return guitarView; }
   ChordInfoPanel &getChordInfoPanel() { return chordInfoPanel; }
 
-  void setTimeline(const std::vector<Classificator::ChordSegment> &segments,
-                   double sampleRate, int hopSize);
+  void setTimeline(const std::vector<ChordSegment> &segments, double sampleRate,
+                   int hopSize);
 
   void paint(juce::Graphics &g) override;
   void resized() override;
@@ -32,7 +32,7 @@ private:
   GuitarView guitarView;
   ChordInfoPanel chordInfoPanel;
 
-  std::vector<Classificator::ChordSegment> timeline;
+  std::vector<ChordSegment> timeline;
   std::vector<GuitarView::FretLabel> activeScaleLabels;
   double analysisSampleRate = 44100.0;
   int analysisHopSize = 512;

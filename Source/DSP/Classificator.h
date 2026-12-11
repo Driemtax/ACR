@@ -1,8 +1,10 @@
 #pragma once
 
+#include "../Model/ChordTimeline.h"
 #include "juce_audio_basics/juce_audio_basics.h"
 #include <JuceHeader.h>
 #include <vector>
+
 
 // Classifies a musical chord based on a 12-dimensional feature vector.
 // Binary Template vectors are matched using the cosine similarity
@@ -10,12 +12,6 @@ class Classificator {
 public:
   Classificator(float similarityThreshold);
   ~Classificator() = default;
-
-  struct ChordSegment {
-    int startFrame;
-    int endFrame;
-    juce::String chordName;
-  };
 
   // classifies a full chromagram frame by frame and returns an array of ints,
   // representing the chord classifications.

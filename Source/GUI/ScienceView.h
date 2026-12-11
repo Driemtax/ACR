@@ -16,8 +16,8 @@ class ScienceView : public juce::Component {
 public:
   ScienceView(AudioEngine &engine, AnalyzerConfig &config);
 
-  std::function<void(const std::vector<Classificator::ChordSegment> &, double,
-                     int, int, ScaleDatabase::ScaleType &)>
+  std::function<void(const std::vector<ChordSegment> &, double, int, int,
+                     ScaleDatabase::ScaleType &)>
       onAnalysisCompletion;
 
   void resized() override;

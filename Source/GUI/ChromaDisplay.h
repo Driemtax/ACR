@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Audio/AudioEngine.h"
-#include "../DSP/Classificator.h"
+#include "../Model/ChordTimeline.h"
 #include "juce_audio_basics/juce_audio_basics.h"
 #include "juce_core/system/juce_PlatformDefs.h"
 #include "juce_gui_basics/juce_gui_basics.h"
@@ -14,7 +14,7 @@ public:
   ~ChromaDisplay() override = default;
 
   void setChromaData(const juce::AudioBuffer<float> &chroma,
-                     const std::vector<Classificator::ChordSegment> &segments,
+                     const std::vector<ChordSegment> &segments,
                      double sampleRate, int hopSize);
   void mouseDown(const juce::MouseEvent &e) override;
   void paint(juce::Graphics &g) override;
@@ -22,7 +22,7 @@ public:
 private:
   AudioEngine &audioEngine;
   juce::Image chromaImage;
-  std::vector<Classificator::ChordSegment> currentSegments;
+  std::vector<ChordSegment> currentSegments;
   int pixelsPerFrame = 1;
 
   double sampleRate = 0.0f;
