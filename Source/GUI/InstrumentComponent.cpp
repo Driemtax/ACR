@@ -22,8 +22,9 @@ std::ostream &operator<<(std::ostream &os, const std::vector<T> &v) {
   return os;
 }
 
-InstrumentComponent::InstrumentComponent(AudioEngine &engine)
-    : audioEngine(engine), guitarView(engine) {
+InstrumentComponent::InstrumentComponent(AudioEngine &engine, ChordTimeline &tl)
+    : audioEngine(engine), guitarView(engine), timeline(tl) {
+  timeline.addListener(this);
   addAndMakeVisible(guitarView);
   addAndMakeVisible(chordInfoPanel);
 
@@ -50,31 +51,25 @@ InstrumentComponent::InstrumentComponent(AudioEngine &engine)
   startTimerHz(30);
 }
 
-InstrumentComponent::~InstrumentComponent() { stopTimer(); }
+InstrumentComponent::~InstrumentComponent() {
+  stopTimer();
+  timeline.removeListener(this);
+}
 
-void InstrumentComponent::setTimeline(const std::vector<ChordSegment> &segments,
-                                      double sampleRate, int hopSize) {
-
-  timeline = segments;
-  analysisSampleRate = sampleRate;
-  analysisHopSize = hopSize;
-
-  // Reset state
+void InstrumentComponent::chordTimelineChanged(const ChordTimeline &timeline) {
   currentSegmentIndex = -1;
   chordInfoPanel.clearChords();
   guitarView.clearLabels();
-
-  if (!timeline.empty()) {
-    timerCallback();
-  }
+  timerCallback();
 }
 
 void InstrumentComponent::timerCallback() {
-  if (timeline.empty())
+  if (timeline.getSegments().empty())
     return;
 
   // Only update if playing or paused (so we can seek while paused)
   auto state = audioEngine.getState();
+  const auto &segments = timeline.getSegments();
   if (state == AudioEngine::TransportState::Stopped) {
     if (currentSegmentIndex != -1) {
       currentSegmentIndex = -1;
@@ -88,7 +83,7 @@ void InstrumentComponent::timerCallback() {
 
   // 1. Calculate current Frame
   double positionSec = audioEngine.getTransportSource().getCurrentPosition();
-  double framesPerSecond = analysisSampleRate / analysisHopSize;
+  double framesPerSecond = timeline.getFramesPerSecond();
   int currentFrame = static_cast<int>(positionSec * framesPerSecond);
 
   // 2. Find chord segment for current frame
@@ -96,8 +91,8 @@ void InstrumentComponent::timerCallback() {
   int searchStart = std::max(0, currentSegmentIndex);
 
   // Quick check if we are still in the same segment
-  if (currentSegmentIndex >= 0 && currentSegmentIndex < timeline.size()) {
-    auto &seg = timeline[currentSegmentIndex];
+  if (currentSegmentIndex >= 0 && currentSegmentIndex < segments.size()) {
+    auto &seg = segments[currentSegmentIndex];
     if (currentFrame >= seg.startFrame && currentFrame <= seg.endFrame) {
       foundSegmentIndex = currentSegmentIndex;
     }
@@ -105,9 +100,9 @@ void InstrumentComponent::timerCallback() {
 
   // if not current segment, search the timeline
   if (foundSegmentIndex == -1) {
-    for (int i = 0; i < timeline.size(); i++) {
-      if (currentFrame >= timeline[i].startFrame &&
-          currentFrame <= timeline[i].endFrame) {
+    for (int i = 0; i < segments.size(); i++) {
+      if (currentFrame >= segments[i].startFrame &&
+          currentFrame <= segments[i].endFrame) {
         foundSegmentIndex = i;
         break;
       }
@@ -128,14 +123,15 @@ void InstrumentComponent::timerCallback() {
 }
 
 void InstrumentComponent::updateUIForSegment(int segmentIndex) {
-  if (segmentIndex < 0 || segmentIndex >= timeline.size()) {
+  const auto &segments = timeline.getSegments();
+  if (segmentIndex < 0 || segmentIndex >= segments.size()) {
     chordInfoPanel.clearChords();
     guitarView.clearLabels();
     return;
   }
 
   // Current chord
-  juce::String currentChord = timeline[segmentIndex].chordName;
+  juce::String currentChord = segments[segmentIndex].chordName;
   chordInfoPanel.setCurrentChord(currentChord);
 
   // Map chord to guitar labels
@@ -150,9 +146,9 @@ void InstrumentComponent::updateUIForSegment(int segmentIndex) {
 
   // Next chord (look ahead for the next DIFFERENT chord)
   juce::String nextChord = "";
-  for (int i = segmentIndex + 1; i < timeline.size(); i++) {
-    if (timeline[i].chordName != currentChord) {
-      nextChord = timeline[i].chordName;
+  for (int i = segmentIndex + 1; i < segments.size(); i++) {
+    if (segments[i].chordName != currentChord) {
+      nextChord = segments[i].chordName;
       break;
     }
   }

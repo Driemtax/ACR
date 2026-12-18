@@ -114,9 +114,10 @@ MainComponent::MainComponent() {
 
   // Callback for analysis results
   scienceView.onAnalysisCompletion =
-      [this](const std::vector<ChordSegment> &segments, double sampleRate,
-             int hopSize, int rootNote, ScaleDatabase::ScaleType type) {
-        instrumentView.setTimeline(segments, sampleRate, hopSize);
+      [this](const std::vector<ChordSegment> &segments, int numFrames,
+             double sampleRate, int hopSize, int rootNote,
+             ScaleDatabase::ScaleType type) {
+        chordTimeline.setFromAnalysis(segments, numFrames, sampleRate, hopSize);
         instrumentView.getChordInfoPanel().getScaleSelector().setScale(rootNote,
                                                                        type);
       };

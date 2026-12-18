@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../Audio/AudioEngine.h"
-#include "../DSP/Classificator.h"
+#include "../Model/ChordTimeline.h"
 #include "ChordInfoPanel.h"
 #include "GuitarView.h"
 #include "ScaleSelector.h"
@@ -12,16 +12,17 @@
 #include <JuceHeader.h>
 #include <vector>
 
-class InstrumentComponent : public juce::Component, public juce::Timer {
+class InstrumentComponent : public juce::Component,
+                            public juce::Timer,
+                            public ChordTimeline::Listener {
 public:
-  InstrumentComponent(AudioEngine &engine);
+  InstrumentComponent(AudioEngine &engine, ChordTimeline &timeline);
   ~InstrumentComponent() override;
 
   GuitarView &getGuitarView() { return guitarView; }
   ChordInfoPanel &getChordInfoPanel() { return chordInfoPanel; }
 
-  void setTimeline(const std::vector<ChordSegment> &segments, double sampleRate,
-                   int hopSize);
+  void chordTimelineChanged(const ChordTimeline &) override;
 
   void paint(juce::Graphics &g) override;
   void resized() override;
@@ -31,11 +32,9 @@ private:
   AudioEngine &audioEngine;
   GuitarView guitarView;
   ChordInfoPanel chordInfoPanel;
+  ChordTimeline &timeline;
 
-  std::vector<ChordSegment> timeline;
   std::vector<GuitarView::FretLabel> activeScaleLabels;
-  double analysisSampleRate = 44100.0;
-  int analysisHopSize = 512;
 
   int currentSegmentIndex = -1;
   void updateUIForSegment(int segmentIndex);

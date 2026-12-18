@@ -1,10 +1,9 @@
 #pragma once
 
-#include "../Model/ChordTimeline.h"
+#include "../Model/ChordSegment.h"
 #include "juce_audio_basics/juce_audio_basics.h"
 #include <JuceHeader.h>
 #include <vector>
-
 
 // Classifies a musical chord based on a 12-dimensional feature vector.
 // Binary Template vectors are matched using the cosine similarity
@@ -25,6 +24,8 @@ public:
   std::vector<ChordSegment>
   getGroupedSegments(const std::vector<int> &frameResults,
                      int minSegmentLength = 10) const;
+
+  using ChordSegment = ::ChordSegment;
 
 private:
   // Takes a 12-dimensional vector as an input and returns the index of the

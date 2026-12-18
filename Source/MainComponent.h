@@ -5,6 +5,7 @@
 #include "GUI/InstrumentComponent.h"
 #include "GUI/ScienceView.h"
 #include "GUI/WaveformDisplay.h"
+#include "Model/ChordTimeline.h"
 #include "juce_audio_utils/juce_audio_utils.h"
 #include "juce_core/system/juce_PlatformDefs.h"
 #include "juce_events/juce_events.h"
@@ -29,6 +30,7 @@ public:
 private:
   AudioEngine audioEngine;
   AnalyzerConfig config;
+  ChordTimeline chordTimeline;
 
   // --- Global Transport Bar ---
   juce::TextButton recordButton{"Record"};
@@ -50,7 +52,7 @@ private:
   juce::TextButton scienceTab{"Analyze"};
 
   // --- Views ---
-  InstrumentComponent instrumentView{audioEngine};
+  InstrumentComponent instrumentView{audioEngine, chordTimeline};
   ScienceView scienceView{audioEngine, config};
 
   enum class ActiveView { Instrument, Science };

@@ -107,6 +107,7 @@ void ScienceView::runAnalysisOffline() {
   auto result = chordAnalyzer->runAnalysis(file);
 
   auto segmentsCopy = result.chordSegments;
+  int numFrames = result.chromagramData.getNumChannels();
   double sampleRate = result.sampleRate;
   int hopSize = result.hopSize;
   int rootNote = result.estimatedKey->rootIndex;
@@ -117,10 +118,11 @@ void ScienceView::runAnalysisOffline() {
 
   juce::MessageManager::callAsync(
       [this, res = std::move(result), segments = std::move(segmentsCopy),
-       sampleRate, hopSize, rootNote, mode]() mutable {
+       numFrames, sampleRate, hopSize, rootNote, mode]() mutable {
         showAnalysisResults(res);
         if (onAnalysisCompletion) {
-          onAnalysisCompletion(segments, sampleRate, hopSize, rootNote, mode);
+          onAnalysisCompletion(segments, numFrames, sampleRate, hopSize,
+                               rootNote, mode);
         }
       });
 }

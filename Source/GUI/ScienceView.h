@@ -16,7 +16,7 @@ class ScienceView : public juce::Component {
 public:
   ScienceView(AudioEngine &engine, AnalyzerConfig &config);
 
-  std::function<void(const std::vector<ChordSegment> &, double, int, int,
+  std::function<void(const std::vector<ChordSegment> &, int, double, int, int,
                      ScaleDatabase::ScaleType &)>
       onAnalysisCompletion;
 

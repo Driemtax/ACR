@@ -102,6 +102,9 @@ target_sources(ACR PRIVATE
     Source/DSP/KeyEstimator.cpp
     Source/TestSetup/Test.h
     Source/TestSetup/Test.cpp
+    Source/Model/ChordSegment.h
+    Source/Model/ChordTimeline.h
+    Source/Model/ChordTimeline.cpp
     Source/ML/DeepChromaExtractor.h
     Source/ML/DeepChromaExtractor.cpp
     Source/ML/FilterbankWeights.h
