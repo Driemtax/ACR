@@ -11,14 +11,15 @@
 #include <vector>
 
 //==============================================================================
-class FullChromaImageComponent : public juce::Component, public juce::Timer {
+class FullChromaImageComponent : public juce::Component,
+                                 public juce::Timer,
+                                 public ChordTimeline::Listener {
 public:
-  FullChromaImageComponent(juce::Image img,
-                           const std::vector<ChordSegment> &segs,
-                           double sampleRate, int hopSize, int ppf,
-                           AudioEngine &engine, juce::Viewport *vp)
-      : image(img), segments(segs), sampleRate(sampleRate), hopSize(hopSize),
-        pixelsPerFrame(ppf), audioEngine(engine), viewport(vp) {
+  FullChromaImageComponent(juce::Image img, ChordTimeline &tl, double fps,
+                           int ppf, AudioEngine &engine, juce::Viewport *vp)
+      : audioEngine(engine), viewport(vp), image(img), timeline(tl),
+        pixelsPerFrame(ppf), framesPerSecond(fps) {
+    timeline.addListener(this);
     setSize(image.getWidth() + leftMargin,
             image.getHeight() + bottomMargin + topMargin);
 
@@ -41,7 +42,12 @@ public:
     startTimerHz(30);
   }
 
-  ~FullChromaImageComponent() override { stopTimer(); }
+  ~FullChromaImageComponent() override {
+    stopTimer();
+    timeline.removeListener(this);
+  }
+
+  void chordTimelineChanged(const ChordTimeline &) override { repaint(); }
 
   void timerCallback() override {
     updateButtonState();
@@ -171,8 +177,6 @@ public:
     float totalFrames = static_cast<float>(image.getWidth()) /
                         static_cast<float>(pixelsPerFrame);
 
-    float framesPerSecond =
-        static_cast<float>(sampleRate) / static_cast<float>(hopSize);
     int totalSeconds = static_cast<int>(totalFrames / framesPerSecond);
 
     g.setFont(14.0f);
@@ -193,7 +197,7 @@ public:
 
     g.setColour(juce::Colours::orange);
 
-    for (const auto &seg : segments) {
+    for (const auto &seg : timeline.getSegments()) {
       if (seg.chordName.isEmpty() || seg.chordName == "")
         continue;
 
@@ -238,26 +242,24 @@ private:
   juce::TextButton playButton{"Play"};
 
   juce::Image image;
-  const std::vector<ChordSegment> &segments;
+  ChordTimeline &timeline;
   int leftMargin = 40;
   int bottomMargin = 30;
   int topMargin = 30;
 
   int pixelsPerFrame;
-
-  double sampleRate;
-  int hopSize;
+  double framesPerSecond;
 };
 
 class ChromaWindow : public juce::DocumentWindow {
 public:
   ChromaWindow(const juce::String &name, juce::Image img,
-               std::vector<ChordSegment> &segments, int screenHeight,
-               double sampleRate, int hopSize, int ppf, AudioEngine &engine)
+               ChordTimeline &timeline, int screenHeight,
+               double framesPerSecond, int ppf, AudioEngine &engine)
       : juce::DocumentWindow(name, juce::Colours::darkgrey,
                              DocumentWindow::allButtons) {
-    auto *content = new FullChromaImageComponent(
-        img, segments, sampleRate, hopSize, ppf, engine, &viewport);
+    auto *content = new FullChromaImageComponent(img, timeline, framesPerSecond,
+                                                 ppf, engine, &viewport);
     viewport.setViewedComponent(content, true);
     setContentOwned(&viewport, false);
 
@@ -278,32 +280,30 @@ private:
 
 // =============================================================================
 
-ChromaDisplay::ChromaDisplay(AudioEngine &engine) : audioEngine(engine) {
+ChromaDisplay::ChromaDisplay(AudioEngine &engine, ChordTimeline &tl)
+    : audioEngine(engine), timeline(tl) {
+  timeline.addListener(this);
   setOpaque(true);
   setMouseCursor(juce::MouseCursor::PointingHandCursor);
 }
 
-void ChromaDisplay::setChromaData(const juce::AudioBuffer<float> &chroma,
-                                  const std::vector<ChordSegment> &segments,
-                                  double sampleRateInput, int hopSizeInput) {
-  if (chroma.hasBeenCleared())
-    return;
+ChromaDisplay::~ChromaDisplay() { timeline.removeListener(this); }
 
+void ChromaDisplay::chordTimelineChanged(const ChordTimeline &) { repaint(); }
+
+void ChromaDisplay::setChromaData(const juce::AudioBuffer<float> &chroma,
+                                  double fps) {
   // start time for time calculations
   auto startTime = std::chrono::high_resolution_clock::now();
-
-  currentSegments = segments;
-  this->sampleRate = sampleRateInput;
-  this->hopSize = hopSizeInput;
 
   int numFrames = chroma.getNumChannels();
   int numBins = chroma.getNumSamples();
 
-  if (numFrames == 0 || numBins == 0)
+  if (numFrames == 0 || numBins == 0 <= 0.0)
     return;
 
-  float framesPerSecond =
-      static_cast<float>(this->sampleRate) / static_cast<float>(this->hopSize);
+  framesPerSecond = fps;
+
   float targetPixelsPerSecond = 86.0f;
   pixelsPerFrame =
       std::max(1, static_cast<int>(targetPixelsPerSecond / framesPerSecond));
@@ -384,8 +384,8 @@ void ChromaDisplay::setChromaData(const juce::AudioBuffer<float> &chroma,
 void ChromaDisplay::mouseDown([[maybe_unused]] const juce::MouseEvent &e) {
   if (chromaImage.isValid()) {
     int screenHeight = getParentMonitorArea().getHeight();
-    new ChromaWindow("Chromagram", chromaImage, currentSegments, screenHeight,
-                     sampleRate, hopSize, pixelsPerFrame, audioEngine);
+    new ChromaWindow("Chromagram", chromaImage, timeline, screenHeight,
+                     framesPerSecond, pixelsPerFrame, audioEngine);
   }
 }
 

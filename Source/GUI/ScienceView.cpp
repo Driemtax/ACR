@@ -10,8 +10,10 @@
 #include <memory>
 #include <thread>
 
-ScienceView::ScienceView(AudioEngine &engine, AnalyzerConfig &cfg)
-    : audioEngine(engine), config(cfg), chromaDisplay(engine) {
+ScienceView::ScienceView(AudioEngine &engine, AnalyzerConfig &cfg,
+                         ChordTimeline &tl)
+    : audioEngine(engine), config(cfg), chromaDisplay(engine, tl),
+      timeline(tl) {
 
   addAndMakeVisible(analyzeButton);
   addAndMakeVisible(configButton);
@@ -97,8 +99,8 @@ void ScienceView::showAnalysisResults(ChordAnalyzer::AnalysisResult &result) {
                                       result.hopSize);
   spectogramDisplay.setVisible(true);
 
-  chromaDisplay.setChromaData(result.chromagramData, result.chordSegments,
-                              result.sampleRate, result.hopSize);
+  chromaDisplay.setChromaData(result.chromagramData,
+                              result.sampleRate / result.hopSize);
   chromaDisplay.setVisible(true);
 }
 

@@ -53,7 +53,7 @@ private:
 
   // --- Views ---
   InstrumentComponent instrumentView{audioEngine, chordTimeline};
-  ScienceView scienceView{audioEngine, config};
+  ScienceView scienceView{audioEngine, config, chordTimeline};
 
   enum class ActiveView { Instrument, Science };
   ActiveView activeView = ActiveView::Instrument;

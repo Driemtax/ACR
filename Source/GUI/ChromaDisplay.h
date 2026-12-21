@@ -2,31 +2,31 @@
 
 #include "../Audio/AudioEngine.h"
 #include "../Model/ChordSegment.h"
+#include "../Model/ChordTimeline.h"
 #include "juce_audio_basics/juce_audio_basics.h"
 #include "juce_core/system/juce_PlatformDefs.h"
 #include "juce_gui_basics/juce_gui_basics.h"
 #include <JuceHeader.h>
 #include <vector>
 
-class ChromaDisplay : public juce::Component {
+class ChromaDisplay : public juce::Component, public ChordTimeline::Listener {
 public:
-  ChromaDisplay(AudioEngine &engine);
-  ~ChromaDisplay() override = default;
+  ChromaDisplay(AudioEngine &engine, ChordTimeline &tl);
+  ~ChromaDisplay() override;
 
+  void chordTimelineChanged(const ChordTimeline &) override;
   void setChromaData(const juce::AudioBuffer<float> &chroma,
-                     const std::vector<ChordSegment> &segments,
-                     double sampleRate, int hopSize);
+                     const double framesPerSecond);
   void mouseDown(const juce::MouseEvent &e) override;
   void paint(juce::Graphics &g) override;
 
 private:
   AudioEngine &audioEngine;
   juce::Image chromaImage;
-  std::vector<ChordSegment> currentSegments;
+  ChordTimeline &timeline;
   int pixelsPerFrame = 1;
 
-  double sampleRate = 0.0f;
-  int hopSize = 0;
+  double framesPerSecond = 0.0;
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ChromaDisplay);
 };

@@ -14,7 +14,7 @@
 
 class ScienceView : public juce::Component {
 public:
-  ScienceView(AudioEngine &engine, AnalyzerConfig &config);
+  ScienceView(AudioEngine &engine, AnalyzerConfig &config, ChordTimeline &tl);
 
   std::function<void(const std::vector<ChordSegment> &, int, double, int, int,
                      ScaleDatabase::ScaleType &)>
@@ -26,6 +26,7 @@ public:
 private:
   AudioEngine &audioEngine;
   AnalyzerConfig &config;
+  ChordTimeline &timeline;
 
   // Analysis controls
   juce::TextButton analyzeButton{"Analyze"};
