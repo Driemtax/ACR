@@ -33,6 +33,7 @@ ScienceView::ScienceView(AudioEngine &engine, AnalyzerConfig &cfg,
 
     analyzeButton.setEnabled(false);
     loadingText.setVisible(true);
+    chromaDisplay.closeChromaWindow();
     spectogramDisplay.setVisible(false);
     chromaDisplay.setVisible(false);
 

@@ -56,7 +56,7 @@ InstrumentComponent::~InstrumentComponent() {
   timeline.removeListener(this);
 }
 
-void InstrumentComponent::chordTimelineChanged(const ChordTimeline &timeline) {
+void InstrumentComponent::chordTimelineChanged(const ChordTimeline &) {
   currentSegmentIndex = -1;
   chordInfoPanel.clearChords();
   guitarView.clearLabels();

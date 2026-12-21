@@ -7,7 +7,10 @@
 #include "juce_core/system/juce_PlatformDefs.h"
 #include "juce_gui_basics/juce_gui_basics.h"
 #include <JuceHeader.h>
+#include <memory>
 #include <vector>
+
+class ChromaWindow;
 
 class ChromaDisplay : public juce::Component, public ChordTimeline::Listener {
 public:
@@ -20,11 +23,15 @@ public:
   void mouseDown(const juce::MouseEvent &e) override;
   void paint(juce::Graphics &g) override;
 
+  void closeChromaWindow();
+
 private:
   AudioEngine &audioEngine;
   juce::Image chromaImage;
   ChordTimeline &timeline;
   int pixelsPerFrame = 1;
+
+  std::unique_ptr<ChromaWindow> chromaWindow;
 
   double framesPerSecond = 0.0;
 

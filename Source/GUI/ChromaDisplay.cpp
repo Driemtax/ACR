@@ -261,7 +261,7 @@ public:
     auto *content = new FullChromaImageComponent(img, timeline, framesPerSecond,
                                                  ppf, engine, &viewport);
     viewport.setViewedComponent(content, true);
-    setContentOwned(&viewport, false);
+    setContentNonOwned(&viewport, false);
 
     int w = std::min(1200, content->getWidth() + 20);
     int h = std::min(screenHeight - 100, content->getHeight() + 40);
@@ -272,7 +272,13 @@ public:
     content->grabKeyboardFocus();
   }
 
-  void closeButtonPressed() override { delete this; }
+  std::function<void()> onCloseButton;
+
+  void closeButtonPressed() override {
+    if (onCloseButton) {
+      onCloseButton();
+    }
+  }
 
 private:
   juce::Viewport viewport;
@@ -287,7 +293,12 @@ ChromaDisplay::ChromaDisplay(AudioEngine &engine, ChordTimeline &tl)
   setMouseCursor(juce::MouseCursor::PointingHandCursor);
 }
 
-ChromaDisplay::~ChromaDisplay() { timeline.removeListener(this); }
+ChromaDisplay::~ChromaDisplay() {
+  closeChromaWindow();
+  timeline.removeListener(this);
+}
+
+void ChromaDisplay::closeChromaWindow() { chromaWindow.reset(); }
 
 void ChromaDisplay::chordTimelineChanged(const ChordTimeline &) { repaint(); }
 
@@ -382,11 +393,25 @@ void ChromaDisplay::setChromaData(const juce::AudioBuffer<float> &chroma,
 }
 
 void ChromaDisplay::mouseDown([[maybe_unused]] const juce::MouseEvent &e) {
-  if (chromaImage.isValid()) {
-    int screenHeight = getParentMonitorArea().getHeight();
-    new ChromaWindow("Chromagram", chromaImage, timeline, screenHeight,
-                     framesPerSecond, pixelsPerFrame, audioEngine);
+  if (!chromaImage.isValid()) {
+    return;
   }
+
+  // window already exists, so just focus it in foreground again
+  if (chromaWindow != nullptr) {
+    if (chromaWindow->isMinimised()) {
+      chromaWindow->setMinimised(false);
+    }
+
+    chromaWindow->toFront(true);
+    return;
+  }
+
+  int screenHeight = getParentMonitorArea().getHeight();
+  chromaWindow = std::make_unique<ChromaWindow>(
+      "Chromagram", chromaImage, timeline, screenHeight, framesPerSecond,
+      pixelsPerFrame, audioEngine);
+  chromaWindow->onCloseButton = [this] { closeChromaWindow(); };
 }
 
 void ChromaDisplay::paint(juce::Graphics &g) {
