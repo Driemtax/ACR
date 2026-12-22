@@ -8,6 +8,7 @@
 
 class ChordTimeline {
 public:
+  // --- LISTENER ---
   class Listener {
   public:
     virtual ~Listener() = default;
@@ -19,16 +20,29 @@ public:
   void addListener(Listener *l) { listeners.add(l); }
   void removeListener(Listener *l) { listeners.remove(l); }
 
+  // --- READ ---
   const std::vector<ChordSegment> &getSegments() const { return segments; }
   int getNumFrames() const { return numFrames; }
   bool isEdited() const { return edited; }
   double getFramesPerSecond() const { return framesPerSecond; }
 
+  // --- IMPORT / RESET ---
   void setFromAnalysis(const std::vector<ChordSegment> &analysisSegments,
                        int totalFrames, double sampleRate, int hopSize);
   void clear();
 
   // --- Operations ---
+  static constexpr double minSegmentSeconds = 0.1;
+  static constexpr double defaultInsertSeconds = 1.0;
+
+  int getMinFrames() const;
+  int getDefaultFrames() const;
+
+  void rename(int index, const juce::String &newName);
+  bool remove(int index);
+  bool insertRange(int newStart, int newEnd, const juce::String &name);
+  bool insertAt(int centerFrame, const juce::String &name);
+  void drag(int newStartFrame, int newEndFrame);
 
 private:
   void notifyListeners();
