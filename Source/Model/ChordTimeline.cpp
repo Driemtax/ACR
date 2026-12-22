@@ -3,10 +3,14 @@
 #include "juce_core/juce_core.h"
 #include <vector>
 
+// Notifies all registered listeners, that the timeline has changed. Every
+// listener holds a pointer to the timeline.
 void ChordTimeline::notifyListeners() {
   listeners.call([this](Listener &l) { l.chordTimelineChanged(*this); });
 }
 
+// This sets the timeline from the analysis pipeline and will only be called by
+// it.
 void ChordTimeline::setFromAnalysis(
     const std::vector<ChordSegment> &analysisSegments, int totalFrames,
     double sampleRate, int hopSize) {
@@ -30,10 +34,12 @@ void ChordTimeline::clear() {
   notifyListeners();
 }
 
+// renames a single segment
 void ChordTimeline::rename(int index, const juce::String &newName) {
   segments[index].chordName = newName;
 }
 
+// removes a single segment
 bool ChordTimeline::remove(int index) {
   if (index < 0 || index >= static_cast<int>(segments.size())) {
     return false;
@@ -45,6 +51,8 @@ bool ChordTimeline::remove(int index) {
   return true;
 }
 
+// inserts a segment in a range of frames. Behaviour for overlapping is
+// specified in the docs.
 bool ChordTimeline::insertRange(int newStart, int newEnd,
                                 const juce::String &name) {
   newStart = juce::jmax(0, newStart);
@@ -104,6 +112,8 @@ bool ChordTimeline::insertRange(int newStart, int newEnd,
   return true;
 }
 
+// inserts a new segment at a given frame. This shrinks the segment to the left
+// and right.
 bool ChordTimeline::insertAt(int centerFrame, const juce::String &name) {
   const int d = getDefaultFrames();
   const int start = centerFrame - d / 2;
