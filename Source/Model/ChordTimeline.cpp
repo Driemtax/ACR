@@ -34,13 +34,13 @@ void ChordTimeline::clear() {
   notifyListeners();
 }
 
-// renames a single segment
-void ChordTimeline::rename(int index, const juce::String &newName) {
+// renames a single segment by index
+void ChordTimeline::renameSegment(int index, const juce::String &newName) {
   segments[index].chordName = newName;
 }
 
-// removes a single segment
-bool ChordTimeline::remove(int index) {
+// removes a single segment by index
+bool ChordTimeline::removeSegment(int index) {
   if (index < 0 || index >= static_cast<int>(segments.size())) {
     return false;
   }

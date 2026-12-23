@@ -15,12 +15,12 @@ public:
 
   // Component
   void paint(juce::Graphics &g) override;
-  void mouseMove(const juce::MouseEvent &e) override;
-  void mouseExit(const juce::MouseEvent &e) override;
-  void mouseDown(const juce::MouseEvent &e) override;
-  void mouseDrag(const juce::MouseEvent &e) override;
-  void mouseUp(const juce::MouseEvent &e) override;
-  bool keyPressed(const juce::KeyPress &key) override;
+  // void mouseMove(const juce::MouseEvent &e) override;
+  // void mouseExit(const juce::MouseEvent &e) override;
+  // void mouseDown(const juce::MouseEvent &e) override;
+  // void mouseDrag(const juce::MouseEvent &e) override;
+  // void mouseUp(const juce::MouseEvent &e) override;
+  // bool keyPressed(const juce::KeyPress &key) override;
 
   // ChordTimeline::Listener
   void chordTimelineChanged(const ChordTimeline &) override;

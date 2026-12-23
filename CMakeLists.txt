@@ -85,6 +85,8 @@ target_sources(ACR PRIVATE
     Source/GUI/SpectogramDisplay.cpp
     Source/GUI/ChromaDisplay.h
     Source/GUI/ChromaDisplay.cpp
+    Source/GUI/ChordLaneComponent.h
+    Source/GUI/ChordLaneComponent.cpp
     Source/GUI/ConfigPopup.h
     Source/GUI/ConfigPopup.cpp
     Source/GUI/ScaleSelector.h

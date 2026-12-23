@@ -38,11 +38,11 @@ public:
   int getMinFrames() const;
   int getDefaultFrames() const;
 
-  void rename(int index, const juce::String &newName);
-  bool remove(int index);
+  void renameSegment(int index, const juce::String &newName);
+  bool removeSegment(int index);
   bool insertRange(int newStart, int newEnd, const juce::String &name);
   bool insertAt(int centerFrame, const juce::String &name);
-  void drag(int newStartFrame, int newEndFrame);
+  void dragSegment(int newStartFrame, int newEndFrame);
 
 private:
   void notifyListeners();

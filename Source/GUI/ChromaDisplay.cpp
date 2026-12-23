@@ -1,4 +1,5 @@
 #include "ChromaDisplay.h"
+#include "ChordLaneComponent.h"
 #include "juce_audio_basics/juce_audio_basics.h"
 #include "juce_core/juce_core.h"
 #include "juce_events/juce_events.h"
@@ -18,13 +19,16 @@ public:
   FullChromaImageComponent(juce::Image img, ChordTimeline &tl, double fps,
                            int ppf, AudioEngine &engine, juce::Viewport *vp)
       : audioEngine(engine), viewport(vp), image(img), timeline(tl),
-        pixelsPerFrame(ppf), framesPerSecond(fps) {
+        pixelsPerFrame(ppf), framesPerSecond(fps), chordLane(tl, engine, ppf) {
     timeline.addListener(this);
     setSize(image.getWidth() + leftMargin,
             image.getHeight() + bottomMargin + topMargin);
 
     // This allows us to receive keyboard events
     setWantsKeyboardFocus(true);
+
+    addAndMakeVisible(chordLane);
+    chordLane.setBounds(leftMargin, 0, image.getWidth(), topMargin);
 
     addAndMakeVisible(playButton);
     playButton.setBounds(5, 5, 30, 20);
@@ -186,6 +190,7 @@ public:
       float xPos = (frameIndex * pixelsPerFrame) + leftMargin;
       float yBottom = static_cast<float>(image.getHeight() + topMargin);
 
+      // line for seconds
       g.drawLine(xPos, yBottom, xPos, yBottom + 5, 2.0f);
 
       juce::String timeString = juce::String(s);
@@ -193,26 +198,18 @@ public:
                  juce::Justification::topLeft, false);
     }
 
-    // 3. Chord Labels
-
-    g.setColour(juce::Colours::orange);
-
+    // 3. Chord Label seperators
+    g.setColour(juce::Colours::white.withAlpha(0.8f));
     for (const auto &seg : timeline.getSegments()) {
-      if (seg.chordName.isEmpty() || seg.chordName == "")
-        continue;
+      const float x =
+          static_cast<float>(leftMargin + seg.startFrame * pixelsPerFrame);
+      auto chordLaneBounds = chordLane.getBounds();
+      float chordLaneBottom = static_cast<float>(chordLaneBounds.getBottom());
 
-      float xStart =
-          static_cast<float>(leftMargin + (seg.startFrame * pixelsPerFrame));
-      float width =
-          static_cast<float>((seg.endFrame - seg.startFrame) * pixelsPerFrame);
-
-      g.drawText(seg.chordName, static_cast<int>(xStart + 5), 0,
-                 static_cast<int>(width), topMargin,
-                 juce::Justification::centredLeft, true);
-
-      g.setColour(juce::Colours::white.withAlpha(0.8f));
-      g.drawLine(xStart, 0, xStart, static_cast<float>(getHeight()), 1.0f);
-      g.setColour(juce::Colours::orange);
+      // continue seperator over the whole chromagram, maybe change this later
+      // to seperate the chroma segments, instead of lane segments. TODO: Decide
+      // UX
+      g.drawLine(x, chordLaneBottom, x, static_cast<float>(getHeight()));
     }
 
     // 4. Playhead
@@ -249,6 +246,8 @@ private:
 
   int pixelsPerFrame;
   double framesPerSecond;
+
+  ChordLaneComponent chordLane;
 };
 
 class ChromaWindow : public juce::DocumentWindow {
